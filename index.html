@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b32">
+  <meta name="description" content="Mr. Tran — an adaptive AI English teacher for CEFR A1–C2 and all four language skills.">
+  <title>AI English Teacher — Mr. Tran</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">✦</div><div><b>AI English Teacher</b><small>MR. TRAN · A1–C2</small></div></div>
+      <div class="section-label">FOUR SKILLS</div>
+      <nav class="modes" aria-label="English skills">
+        <button class="mode active" data-mode="listening"><span>◖</span> Listening</button>
+        <button class="mode" data-mode="speaking"><span>◉</span> Speaking</button>
+        <button class="mode" data-mode="reading"><span>▤</span> Reading</button>
+        <button class="mode" data-mode="writing"><span>✎</span> Writing</button>
+      </nav>
+      <div class="section-label secondary-label">LEARNING STUDIO</div>
+      <nav class="modes secondary-modes" aria-label="Other learning modes">
+        <button class="mode" data-mode="chat"><span>◎</span> Conversation</button>
+        <button class="mode" data-mode="roleplay"><span>◇</span> Role-play</button>
+        <button class="mode" data-mode="vocabulary"><span>▦</span> Vocabulary</button>
+        <button class="mode" data-mode="quiz"><span>✓</span> Quiz & Review</button>
+        <button class="mode" data-mode="placement"><span>⌁</span> Level check</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="tip"><b>Small steps. Real progress.</b><p>Practise all four skills. Review your feedback and build confidence lesson by lesson.</p></div><div class="teacher-mini"><img src="/images/mr-tran.jpg" alt="Mr. Tran AI English teacher"><div><b>Mr. Tran</b><small>Your AI English teacher</small></div><span class="online-dot"></span></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><div class="eyebrow">YOUR PERSONAL LEARNING SPACE</div><h1 id="page-title">Listening practice</h1></div><div class="top-actions"><label class="level-label">CEFR LEVEL<select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label><label class="level-label goal-label">DAILY GOAL<select id="goal"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><div class="connection" id="connection"><i></i><span>Connecting</span></div></div></header>
+      <section class="progress-strip" aria-label="Learning progress"><div><b id="progress-sessions">0</b><span>practice turns</span></div><div><b id="progress-level">B2</b><span>selected level</span></div><div><b id="progress-skills">0 / 4</b><span>skills practised</span></div></section>
+      <section class="dashboard" aria-label="Personal learning dashboard">
+        <div class="dashboard-head"><div><h2>My learning dashboard</h2><p class="dashboard-sub">Your practice history and next steps are saved in this browser.</p></div><div class="dashboard-actions"><button class="dashboard-btn" id="toggle-dashboard" type="button">Hide details</button><button class="dashboard-btn primary" id="make-plan" type="button">✦ Create my 4-week plan</button></div></div>
+        <div id="dashboard-details"><div class="skill-grid">
+          <div class="skill-card">🎧 Listening<b id="count-listening">0</b><span>practice turns</span><div class="skill-track"><i id="bar-listening" style="width:0%"></i></div></div>
+          <div class="skill-card">🎙 Speaking<b id="count-speaking">0</b><span>practice turns</span><div class="skill-track"><i id="bar-speaking" style="width:0%"></i></div></div>
+          <div class="skill-card">📖 Reading<b id="count-reading">0</b><span>practice turns</span><div class="skill-track"><i id="bar-reading" style="width:0%"></i></div></div>
+          <div class="skill-card">✍ Writing<b id="count-writing">0</b><span>practice turns</span><div class="skill-track"><i id="bar-writing" style="width:0%"></i></div></div>
+        </div><div class="plan-result" id="plan-result" aria-live="polite"></div>
+        <div class="notes-area"><textarea id="learning-note" placeholder="Save a useful correction, new phrase or personal learning note..."></textarea><button class="dashboard-btn" id="save-note" type="button">Save note</button></div><div class="saved-notes" id="saved-notes"></div></div>
+      </section>
+      <section class="assessment-lab" aria-label="Assessment and review tools">
+        <div class="dashboard-head"><div><h2>Assessment & mastery lab</h2><p class="dashboard-sub">Evidence-based feedback, a personal error book and scheduled review. Estimates are formative, never official certificates.</p></div><button class="dashboard-btn" id="toggle-lab" type="button">Open assessment lab</button></div>
+        <div id="lab-details" hidden>
+          <div class="lab-grid">
+            <div class="lab-card"><h3>CEFR diagnostic</h3><p>Submit genuine work samples. Leave a skill blank if you have no evidence yet.</p>
+              <label>Listening answers + task/audio context<textarea id="diag-listening" placeholder="Describe the listening task and write your answers. A script alone is not evidence of listening."></textarea></label>
+              <label>Speaking transcript<textarea id="diag-speaking" placeholder="Paste a transcript of what you said. Acoustic pronunciation is not scored."></textarea></label>
+              <label>Reading answers + passage/context<textarea id="diag-reading" placeholder="Paste the passage or a short context and your comprehension answers."></textarea></label>
+              <label>Writing sample<textarea id="diag-writing" placeholder="Paste an original paragraph, email or essay."></textarea></label>
+              <button class="dashboard-btn primary" id="run-diagnostic" type="button">Assess my evidence</button><div id="diagnostic-result" class="lab-result" aria-live="polite"></div>
+            </div>
+            <div class="lab-card"><h3>Assess one skill</h3><p>Get detailed formative feedback on a submitted task.</p>
+              <label>Skill<select id="assess-skill"><option value="writing">Writing</option><option value="reading">Reading</option><option value="listening">Listening</option><option value="speaking">Speaking (transcript)</option></select></label>
+              <label>Task / question<textarea id="assess-task" placeholder="Paste the exercise instructions or question."></textarea></label>
+              <label>Your response<textarea id="assess-response" placeholder="Paste your answer or writing sample."></textarea></label>
+              <button class="dashboard-btn primary" id="run-assessment" type="button">Evaluate my work</button><div id="assessment-result" class="lab-result" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="lab-grid lower-lab">
+            <div class="lab-card"><h3>My error book</h3><p>Corrections from assessments are collected here when Cloudflare D1 is connected.</p><button class="dashboard-btn" id="load-errors" type="button">Refresh error book</button><div id="error-book-list" class="lab-list"></div></div>
+            <div class="lab-card"><h3>Spaced review</h3><p>Save useful sentence chunks and retrieve them later.</p><label>Prompt<textarea id="review-prompt" placeholder="Example: I have been interested in..."></textarea></label><label>Answer / meaning<textarea id="review-answer" placeholder="Complete the sentence or explain its meaning."></textarea></label><label>Explanation (optional)<textarea id="review-explanation" placeholder="Usage, grammar or example..."></textarea></label><button class="dashboard-btn primary" id="save-review" type="button">Save review card</button><button class="dashboard-btn" id="load-review" type="button">Show cards due now</button><div id="review-list" class="lab-list"></div></div>
+          </div>
+          <p class="lab-footnote" id="storage-status">Learning records are saved locally unless a Cloudflare D1 database is configured.</p>
+        </div>
+      </section>
+      <section class="welcome" id="welcome"><div class="portrait-wrap"><div class="portrait-glow"></div><img class="portrait" src="/images/mr-tran.jpg" alt="Mr. Tran, your AI English teacher"><span class="portrait-status"><i></i> YOUR AI TEACHER</span></div><div class="welcome-copy"><div class="eyebrow">A COMPLETE ENGLISH LEARNING STUDIO</div><h2>Learn with <em>Mr. Tran.</em></h2><p>One personal AI teacher for all levels, from A1 beginner to C2 proficiency. Build listening, speaking, reading and writing through guided lessons, practical tasks and supportive feedback.</p><div class="skill-summary"><span>🎧 Listening</span><span>🎙 Speaking</span><span>📖 Reading</span><span>✍ Writing</span></div><div class="chips"><button class="suggestion" data-mode="placement">Find my level</button><button class="suggestion" data-mode="listening">Start a listening lesson</button><button class="suggestion" data-mode="speaking">Practise speaking</button></div></div></section>
+      <section class="chat" id="chat" aria-live="polite"></section>
+      <div class="practice-tools" id="practice-tools" hidden><button id="listen-answer" class="tool-btn">🔊 Listen to teacher</button><button id="mic" class="tool-btn">🎙 Start speaking</button><span id="voice-status" class="voice-status">Voice tools use your browser speech features; microphone access is requested only when you press Start speaking.</span></div>
+      <footer class="composer-area"><div class="composer"><textarea id="message" rows="1" placeholder="Type your answer in English or Vietnamese..."></textarea><button id="send" class="send" aria-label="Send message">➤</button></div><div class="composer-note"><span id="mode-hint">Listening: listen to a short passage, then answer the questions.</span><span>ENTER to send · SHIFT + ENTER for a new line</span></div></footer>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body></html>
