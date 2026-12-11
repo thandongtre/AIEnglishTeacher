@@ -1,0 +1,42 @@
+AI English Teacher — Cloudflare Pages repair bundle
+
+WHY THE CURRENT DEPLOYMENT DOES NOT WORK
+1) The GitHub repository has index.js (a Workers entry point), but Pages does not automatically execute a root index.js as a Pages Function.
+2) The frontend calls /api/health, /api/chat, /api/learning-plan, /api/assess and /api/diagnostic. Without a Pages Advanced Mode _worker.js entry point, those API routes are not handled by the Worker.
+3) The current GitHub root has mr-tran.jpg but the HTML/JS request /images/mr-tran.jpg. This bundle includes images/mr-tran.jpg.
+
+APPLY THIS BUNDLE
+1. Extract this ZIP.
+2. Upload/copy ALL files and folders INSIDE this folder to the ROOT of the GitHub repository thandongtre/AIEnglishTeacher, preserving paths. Merge/replace when GitHub asks. Do not upload the enclosing folder itself.
+3. Confirm the repository root contains:
+   index.html
+   style.css
+   app.js
+   index.js
+   _worker.js
+   images/mr-tran.jpg
+4. In Cloudflare Pages > your project > Settings > Builds & deployments:
+   Framework preset: None
+   Build command: leave blank
+   Build output directory: .
+   Root directory: leave blank (repository root)
+5. In Cloudflare Pages > Settings > Variables and Secrets, add a SECRET:
+   Name: OPENAI_API_KEY
+   Value: your own OpenAI API key
+   Add it for Production (and Preview if you use preview deployments).
+   Do not put the key in GitHub, HTML, app.js or this ZIP.
+6. Save settings, then create a NEW deployment from the main branch (or push a commit to main).
+7. Test these URLs:
+   https://YOUR-SITE.pages.dev/images/mr-tran.jpg  (image should load)
+   https://YOUR-SITE.pages.dev/api/health          (should return JSON and apiKeyConfigured:true)
+8. Open the site in a private window or hard refresh (Ctrl+F5).
+
+Expected health response includes:
+  "ok": true,
+  "apiKeyConfigured": true,
+  "anonymousMode": true,
+  "loginRequired": false
+
+If /api/health returns 404, _worker.js was not included in the Pages output directory or the deployment did not use this commit. If it returns apiKeyConfigured:false, the Worker is running but the OPENAI_API_KEY secret is missing from the Production environment.
+
+Learners do not need an account, email, password or API key. OPENAI_API_KEY is configured only by the site operator as a Cloudflare secret.
