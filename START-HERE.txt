@@ -1,0 +1,18 @@
+MR. TRAN — ANONYMOUS AI ENGLISH TEACHER
+
+IMPORTANT: Do not open a loose index.html copied by itself.
+
+LOCAL VISUAL PREVIEW
+1. Extract the complete ZIP file.
+2. Open Open-Locally/index.html.
+3. This preview shows the styled interface and teacher image. AI chat, lesson generation, assessment and plan generation require deployment because the browser preview has no Cloudflare API.
+
+LIVE AI VERSION (recommended)
+1. Upload the complete ai-english-tutor-cloudflare folder to GitHub.
+2. Connect the repository to Cloudflare Workers.
+3. Ensure the Worker static assets directory is ./public.
+4. Add OPENAI_API_KEY as a Worker secret (never put it in frontend files).
+5. Deploy, then open the Cloudflare Workers URL.
+
+NO LOGIN POLICY
+The app does not require accounts, email, passwords, OAuth or learner identity. Browser learning records remain local to that browser.
