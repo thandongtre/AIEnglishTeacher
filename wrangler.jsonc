@@ -8,9 +8,4 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   }
-  // Optional D1 persistence. Uncomment and fill the real database_id after
-  // `npx wrangler d1 create mr-tran-learning`.
-  // ,"d1_databases": [
-  //   { "binding": "DB", "database_name": "mr-tran-learning", "database_id": "YOUR_DATABASE_ID" }
-  // ]
 }
