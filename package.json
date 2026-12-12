@@ -1,13 +1,38 @@
 {
-  "name": "ai-english-tutor",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+  "name": "@aitutor/cli",
+  "version": "0.1.9",
+  "description": "Interactive terminal-based tutorial for AI coding concepts — like vimtutor, but for AI-assisted development",
+  "bin": {
+    "aitutor": "run.js"
   },
-  "devDependencies": {
-    "wrangler": "^4.0.0"
+  "scripts": {
+    "postinstall": "node install.js"
+  },
+  "files": [
+    "install.js",
+    "run.js"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naorpeled/aitutor.git"
+  },
+  "keywords": [
+    "ai",
+    "tutorial",
+    "coding",
+    "terminal",
+    "tui",
+    "vimtutor",
+    "learning"
+  ],
+  "engines": {
+    "node": ">= 16"
+  },
+  "author": "Naor Peled",
+  "license": "MIT",
+  "homepage": "https://github.com/naorpeled/aitutor",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
