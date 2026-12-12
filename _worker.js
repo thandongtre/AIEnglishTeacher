@@ -1,4 +1,4 @@
-// Cloudflare Pages Advanced Mode entry point.
-// Reuse the existing Worker API and let it serve static assets via env.ASSETS.
-import worker from "./index.js";
+// Root-level entry point for Wrangler commands that target the repository root.
+// Cloudflare Pages Git deployments use public/_worker.js.
+import worker from "./public/index.js";
 export default worker;

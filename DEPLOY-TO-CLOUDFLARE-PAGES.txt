@@ -1,42 +1,35 @@
-AI English Teacher — Cloudflare Pages repair bundle
+LinguaAI — deployment instructions
 
-WHY THE CURRENT DEPLOYMENT DOES NOT WORK
-1) The GitHub repository has index.js (a Workers entry point), but Pages does not automatically execute a root index.js as a Pages Function.
-2) The frontend calls /api/health, /api/chat, /api/learning-plan, /api/assess and /api/diagnostic. Without a Pages Advanced Mode _worker.js entry point, those API routes are not handled by the Worker.
-3) The current GitHub root has mr-tran.jpg but the HTML/JS request /images/mr-tran.jpg. This bundle includes images/mr-tran.jpg.
+CLOUDFLARE PAGES (full application)
+1. Push the repository to GitHub.
+2. Create a Cloudflare Pages project connected to the repository.
+3. Framework preset: None.
+4. Build command: leave blank.
+5. Build output directory: public.
+6. Root directory: repository root.
+7. Add OPENAI_API_KEY as an encrypted Secret in Pages > Settings > Variables and Secrets.
+8. Optionally set OPENAI_MODEL (default gpt-4.1-mini).
+9. Deploy.
 
-APPLY THIS BUNDLE
-1. Extract this ZIP.
-2. Upload/copy ALL files and folders INSIDE this folder to the ROOT of the GitHub repository thandongtre/AIEnglishTeacher, preserving paths. Merge/replace when GitHub asks. Do not upload the enclosing folder itself.
-3. Confirm the repository root contains:
-   index.html
-   style.css
-   app.js
-   index.js
-   _worker.js
-   images/mr-tran.jpg
-4. In Cloudflare Pages > your project > Settings > Builds & deployments:
-   Framework preset: None
-   Build command: leave blank
-   Build output directory: .
-   Root directory: leave blank (repository root)
-5. In Cloudflare Pages > Settings > Variables and Secrets, add a SECRET:
-   Name: OPENAI_API_KEY
-   Value: your own OpenAI API key
-   Add it for Production (and Preview if you use preview deployments).
-   Do not put the key in GitHub, HTML, app.js or this ZIP.
-6. Save settings, then create a NEW deployment from the main branch (or push a commit to main).
-7. Test these URLs:
-   https://YOUR-SITE.pages.dev/images/mr-tran.jpg  (image should load)
-   https://YOUR-SITE.pages.dev/api/health          (should return JSON and apiKeyConfigured:true)
-8. Open the site in a private window or hard refresh (Ctrl+F5).
+Check:
+  https://YOUR-PROJECT.pages.dev/
+  https://YOUR-PROJECT.pages.dev/api/health
 
-Expected health response includes:
-  "ok": true,
-  "apiKeyConfigured": true,
-  "anonymousMode": true,
-  "loginRequired": false
+Health should return ok:true and apiKeyConfigured:true after the secret is configured.
+Never commit a real API key. Learners do not need an API key.
 
-If /api/health returns 404, _worker.js was not included in the Pages output directory or the deployment did not use this commit. If it returns apiKeyConfigured:false, the Worker is running but the OPENAI_API_KEY secret is missing from the Production environment.
+LOCAL:
+  npm install
+Create .dev.vars in repository root with:
+  OPENAI_API_KEY=your_key
+  OPENAI_MODEL=gpt-4.1-mini
+Then run:
+  npm run dev
 
-Learners do not need an account, email, password or API key. OPENAI_API_KEY is configured only by the site operator as a Cloudflare secret.
+GITHUB PAGES:
+GitHub Pages serves static files only and cannot run the AI Worker.
+Deploy the complete app to Cloudflare Pages first. For GitHub Pages frontend,
+set public/config.js:
+  window.LINGUAAI_API_BASE = "https://YOUR-PROJECT.pages.dev";
+Then publish the public/ directory. The Cloudflare API has anonymous CORS enabled
+for this demo; add origin restrictions and rate limiting before production use.

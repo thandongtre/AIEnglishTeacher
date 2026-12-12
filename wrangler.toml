@@ -3,6 +3,4 @@ compatibility_date = "2026-12-12"
 pages_build_output_dir = "./public"
 
 [vars]
-OPENAI_MODEL = "gpt-4o-mini"
-# Optional for OpenAI-compatible providers:
-# OPENAI_BASE_URL = "https://api.openai.com/v1"
+OPENAI_MODEL = "gpt-4.1-mini"

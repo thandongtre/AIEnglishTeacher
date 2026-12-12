@@ -1,38 +1,16 @@
 {
-  "name": "@aitutor/cli",
-  "version": "0.1.9",
-  "description": "Interactive terminal-based tutorial for AI coding concepts — like vimtutor, but for AI-assisted development",
-  "bin": {
-    "aitutor": "run.js"
-  },
+  "name": "linguaai-english-teacher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI English Teacher web app deployed on Cloudflare Pages",
   "scripts": {
-    "postinstall": "node install.js"
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy public",
+    "check": "node --check public/app.js && node --check public/index.js && node --check public/_worker.js",
+    "test": "node --test tests/*.test.mjs"
   },
-  "files": [
-    "install.js",
-    "run.js"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/naorpeled/aitutor.git"
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   },
-  "keywords": [
-    "ai",
-    "tutorial",
-    "coding",
-    "terminal",
-    "tui",
-    "vimtutor",
-    "learning"
-  ],
-  "engines": {
-    "node": ">= 16"
-  },
-  "author": "Naor Peled",
-  "license": "MIT",
-  "homepage": "https://github.com/naorpeled/aitutor",
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
-  }
+  "type": "module"
 }
