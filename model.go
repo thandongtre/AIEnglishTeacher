@@ -1,115 +1,116 @@
-package lesson
+package quiz
 
 import (
-	"github.com/charmbracelet/bubbles/viewport"
+	"fmt"
+	"strings"
+
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/naorpeled/aitutor/internal/quiz"
-	"github.com/naorpeled/aitutor/internal/ui"
-	"github.com/naorpeled/aitutor/internal/viz"
 	"github.com/naorpeled/aitutor/pkg/types"
 )
 
-// Phase represents which phase of a lesson the user is in.
-type Phase int
-
-const (
-	PhaseTheory Phase = iota
-	PhaseViz
-	PhaseQuiz
-	PhaseComplete
-)
-
-func (p Phase) String() string {
-	switch p {
-	case PhaseTheory:
-		return "Theory"
-	case PhaseViz:
-		return "Visualization"
-	case PhaseQuiz:
-		return "Quiz"
-	case PhaseComplete:
-		return "Complete"
-	default:
-		return ""
-	}
+// QuizCompleteMsg is sent when all quiz questions are answered.
+type QuizCompleteMsg struct {
+	Score int
+	Total int
 }
 
-// Model manages the state machine for a single lesson.
+// Model orchestrates a sequence of quiz questions.
 type Model struct {
-	Def      types.LessonDef
-	Phase    Phase
-	IsLast   bool
-	viewport viewport.Model
-	width    int
-	height   int
-	ready    bool
+	questions []types.QuizQuestion
+	current   int
+	score     int
+	done      bool
 
-	vizModel  viz.Model
-	quizModel quiz.Model
+	// Current question models
+	mcModel MultipleChoiceModel
+	fbModel FillBlankModel
+	orModel OrderingModel
 }
 
-func New(def types.LessonDef, width, height int) Model {
-	vp := viewport.New(width, height-2)
-	vp.SetContent(RenderTheory(def.Theory, width-2))
-
-	m := Model{
-		Def:      def,
-		Phase:    PhaseTheory,
-		viewport: vp,
-		width:    width,
-		height:   height,
-		ready:    true,
+func New(questions []types.QuizQuestion) Model {
+	m := Model{questions: questions}
+	if len(questions) > 0 {
+		m.loadQuestion(0)
 	}
-
-	// Build viz if available
-	if def.VizBuilder != nil {
-		if vm, ok := def.VizBuilder(width, height).(viz.Model); ok {
-			m.vizModel = vm
-		}
-	}
-
-	// Build quiz if questions available
-	if len(def.Questions) > 0 {
-		m.quizModel = quiz.New(def.Questions)
-	}
-
 	return m
 }
 
-func (m Model) Init() tea.Cmd {
-	return nil
+func (m *Model) loadQuestion(idx int) {
+	if idx >= len(m.questions) {
+		m.done = true
+		return
+	}
+	m.current = idx
+	q := m.questions[idx]
+	switch q.Kind {
+	case types.MultipleChoice:
+		m.mcModel = NewMultipleChoice(q)
+	case types.FillBlank:
+		m.fbModel = NewFillBlank(q)
+	case types.Ordering:
+		m.orModel = NewOrdering(q)
+	}
 }
 
+func (m Model) Init() tea.Cmd { return nil }
+
 func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case tea.WindowSizeMsg:
-		m.width = msg.Width
-		m.height = msg.Height
-		m.viewport.Width = msg.Width
-		m.viewport.Height = msg.Height - 2
-		m.viewport.SetContent(RenderTheory(m.Def.Theory, msg.Width-2))
+	if m.done || len(m.questions) == 0 {
 		return m, nil
 	}
 
-	switch m.Phase {
-	case PhaseTheory:
+	q := m.questions[m.current]
+
+	switch q.Kind {
+	case types.MultipleChoice:
+		wasAnswered := m.mcModel.IsAnswered()
 		var cmd tea.Cmd
-		m.viewport, cmd = m.viewport.Update(msg)
-		return m, cmd
-	case PhaseViz:
-		if m.vizModel != nil {
-			var cmd tea.Cmd
-			m.vizModel, cmd = m.vizModel.Update(msg)
+		m.mcModel, cmd = m.mcModel.Update(msg)
+		if !wasAnswered && m.mcModel.IsAnswered() {
+			if m.mcModel.IsCorrect() {
+				m.score++
+			}
 			return m, cmd
 		}
-	case PhaseQuiz:
-		var cmd tea.Cmd
-		m.quizModel, cmd = m.quizModel.Update(msg)
-		// Auto-advance when quiz is complete
-		if m.quizModel.Done() {
+		// If already answered, Enter advances to next question
+		if wasAnswered {
 			if kmsg, ok := msg.(tea.KeyMsg); ok && kmsg.String() == "enter" {
-				m.Phase = PhaseComplete
+				m.advanceQuestion()
+			}
+		}
+		return m, cmd
+
+	case types.FillBlank:
+		wasAnswered := m.fbModel.IsAnswered()
+		var cmd tea.Cmd
+		m.fbModel, cmd = m.fbModel.Update(msg)
+		if !wasAnswered && m.fbModel.IsAnswered() {
+			if m.fbModel.IsCorrect() {
+				m.score++
+			}
+			return m, cmd
+		}
+		if wasAnswered {
+			if kmsg, ok := msg.(tea.KeyMsg); ok && kmsg.String() == "enter" {
+				m.advanceQuestion()
+			}
+		}
+		return m, cmd
+
+	case types.Ordering:
+		wasAnswered := m.orModel.IsAnswered()
+		var cmd tea.Cmd
+		m.orModel, cmd = m.orModel.Update(msg)
+		if !wasAnswered && m.orModel.IsAnswered() {
+			if m.orModel.IsCorrect() {
+				m.score++
+			}
+			return m, cmd
+		}
+		if wasAnswered {
+			if kmsg, ok := msg.(tea.KeyMsg); ok && kmsg.String() == "enter" {
+				m.advanceQuestion()
 			}
 		}
 		return m, cmd
@@ -118,88 +119,57 @@ func (m Model) Update(msg tea.Msg) (Model, tea.Cmd) {
 	return m, nil
 }
 
-// Advance moves to the next phase. Returns true if lesson is now complete.
-func (m *Model) Advance() bool {
-	switch m.Phase {
-	case PhaseTheory:
-		if m.vizModel != nil {
-			m.Phase = PhaseViz
-		} else if len(m.Def.Questions) > 0 {
-			m.Phase = PhaseQuiz
-		} else {
-			m.Phase = PhaseComplete
-			return true
-		}
-	case PhaseViz:
-		if len(m.Def.Questions) > 0 {
-			m.Phase = PhaseQuiz
-		} else {
-			m.Phase = PhaseComplete
-			return true
-		}
-	case PhaseQuiz:
-		m.Phase = PhaseComplete
-		return true
-	}
-	return false
+func (m *Model) advanceQuestion() {
+	m.loadQuestion(m.current + 1)
 }
 
-// GoBack moves to the previous phase.
-func (m *Model) GoBack() {
-	switch m.Phase {
-	case PhaseViz:
-		m.Phase = PhaseTheory
-	case PhaseQuiz:
-		if m.vizModel != nil {
-			m.Phase = PhaseViz
-		} else {
-			m.Phase = PhaseTheory
-		}
-	case PhaseComplete:
-		if len(m.Def.Questions) > 0 {
-			m.Phase = PhaseQuiz
-		} else if m.vizModel != nil {
-			m.Phase = PhaseViz
-		} else {
-			m.Phase = PhaseTheory
-		}
-	}
-}
+func (m Model) Done() bool { return m.done }
+func (m Model) Score() int { return m.score }
+func (m Model) Total() int { return len(m.questions) }
 
 func (m Model) View() string {
-	phaseIndicator := lipgloss.NewStyle().
-		Foreground(ui.ColorAccent).
-		Bold(true).
-		Render("─── " + m.Phase.String() + " ───")
-
-	var content string
-	switch m.Phase {
-	case PhaseTheory:
-		content = m.viewport.View()
-	case PhaseViz:
-		if m.vizModel != nil {
-			content = m.vizModel.View()
-		} else {
-			content = "No visualization available"
-		}
-	case PhaseQuiz:
-		content = m.quizModel.View()
-	case PhaseComplete:
-		editURL := ""
-		if m.Def.SourceFile != "" {
-			editURL = "\n\nEdit this lesson → github.com/naorpeled/aitutor/edit/main/" + m.Def.SourceFile
-		}
-		msg := "Lesson Complete!\n\nPress → or n for next lesson\nPress ← or p for previous lesson" + editURL
-		if m.IsLast {
-			msg = "Lesson Complete!\n\nYou've finished the last lesson!\nPress ← or p to revisit previous lessons" + editURL
-		}
-		content = lipgloss.NewStyle().
-			Foreground(ui.ColorBeginner).
-			Bold(true).
-			Align(lipgloss.Center).
-			Width(m.width).
-			Render(msg)
+	if len(m.questions) == 0 {
+		return "  No quiz questions for this lesson."
 	}
 
-	return lipgloss.JoinVertical(lipgloss.Left, phaseIndicator, "", content)
+	if m.done {
+		scoreColor := lipgloss.Color("#4ade80")
+		if m.score < len(m.questions) {
+			scoreColor = lipgloss.Color("#facc15")
+		}
+		if m.score == 0 {
+			scoreColor = lipgloss.Color("#f87171")
+		}
+
+		scoreStyle := lipgloss.NewStyle().Foreground(scoreColor).Bold(true)
+		dim := lipgloss.NewStyle().Foreground(lipgloss.Color("#6b7280"))
+
+		var lines []string
+		lines = append(lines, "")
+		lines = append(lines, scoreStyle.Render(fmt.Sprintf("  Quiz Complete! Score: %d/%d", m.score, len(m.questions))))
+		lines = append(lines, "")
+		if m.score == len(m.questions) {
+			lines = append(lines, scoreStyle.Render("  Perfect score! 🎉"))
+		} else {
+			lines = append(lines, dim.Render("  Press Enter to mark lesson complete"))
+		}
+		return strings.Join(lines, "\n")
+	}
+
+	header := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("#6b7280")).
+		Render(fmt.Sprintf("  Question %d of %d", m.current+1, len(m.questions)))
+
+	var questionView string
+	q := m.questions[m.current]
+	switch q.Kind {
+	case types.MultipleChoice:
+		questionView = m.mcModel.View()
+	case types.FillBlank:
+		questionView = m.fbModel.View()
+	case types.Ordering:
+		questionView = m.orModel.View()
+	}
+
+	return header + "\n\n" + questionView
 }
