@@ -1,76 +1,538 @@
-<!doctype html>
-<html lang="vi">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101b32">
-  <meta name="description" content="Mr. Tran — an adaptive AI English teacher for CEFR A1–C2 and all four language skills.">
-  <title>AI English Teacher — Mr. Tran</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AITutor — Interactive AI Coding Tutorial</title>
+  <meta name="description" content="Learn AI coding concepts interactively in your terminal. Context windows, MCP, tools, subagents, and more — like vimtutor, but for AI-assisted development.">
+  <meta property="og:title" content="AITutor — Interactive AI Coding Tutorial">
+  <meta property="og:description" content="Learn AI coding concepts interactively in your terminal. 17 hands-on lessons with visualizations and quizzes.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f0f17;
+      --surface: #1a1b2e;
+      --border: #2a2b3d;
+      --border-hover: #3b3d52;
+      --text: #c0caf5;
+      --text-dim: #8b92a8;
+      --text-muted: #565f89;
+      --accent: #7aa2f7;
+      --green: #9ece6a;
+      --yellow: #e0af68;
+      --red: #f7768e;
+      --purple: #bb9af7;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(122,162,247,0.10) 0%, transparent 60%);
+      overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(122,162,247,0.08);
+      border: 1px solid rgba(122,162,247,0.2);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+    .hero h1 .accent { color: var(--accent); }
+
+    .tagline {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--text-dim);
+      max-width: 580px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+    .tagline a {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: var(--text-muted);
+      text-underline-offset: 3px;
+      transition: text-decoration-color 0.2s;
+    }
+    .tagline a:hover {
+      text-decoration-color: var(--accent);
+    }
+
+    /* ── Install terminal ── */
+    .install-terminal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      max-width: 620px;
+      width: 100%;
+    }
+    .install-titlebar {
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      background: #14151f;
+      border-bottom: 1px solid var(--border);
+      gap: 7px;
+    }
+    .install-titlebar .dots {
+      display: flex;
+      gap: 7px;
+      margin-right: 12px;
+    }
+    .install-tabs {
+      display: flex;
+      gap: 2px;
+      margin-left: auto;
+    }
+    .install-tab {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .install-tab:hover { color: var(--text-dim); }
+    .install-tab.active {
+      background: rgba(122,162,247,0.12);
+      color: var(--accent);
+    }
+
+    .install-body {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: clamp(13px, 2vw, 15px);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .install-body:hover { background: rgba(122,162,247,0.04); }
+    .install-body .prompt { color: var(--green); user-select: none; }
+    .install-body code { color: var(--text); white-space: nowrap; }
+    .install-body .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 4px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: inherit;
+      transition: all 0.2s;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .install-body .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .install-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .install-sub a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .install-sub a:hover { opacity: 0.8; }
+
+    /* ── Demo ── */
+    .demo {
+      max-width: 820px;
+      margin: -20px auto 0;
+      padding: 0 20px;
+    }
+    .demo-window {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.45);
+    }
+    .demo-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 16px;
+      background: #14151f;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
+    .dot-r { background: var(--red); }
+    .dot-y { background: var(--yellow); }
+    .dot-g { background: var(--green); }
+    .demo-window img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ── Features ── */
+    .features {
+      max-width: 920px;
+      margin: 80px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .feature-icon svg { width: 22px; height: 22px; }
+    .feature-icon.theory { background: rgba(122,162,247,0.12); color: var(--accent); }
+    .feature-icon.viz { background: rgba(158,206,106,0.12); color: var(--green); }
+    .feature-icon.quiz { background: rgba(187,154,247,0.12); color: var(--purple); }
+    .feature h3 { font-size: 15px; margin-bottom: 8px; font-weight: 600; }
+    .feature p { font-size: 13px; color: var(--text-dim); line-height: 1.65; }
+
+    /* ── Curriculum ── */
+    .curriculum {
+      max-width: 720px;
+      margin: 0 auto 80px;
+      padding: 0 20px;
+    }
+    .curriculum h2 {
+      text-align: center;
+      font-size: clamp(1.3rem, 3vw, 1.6rem);
+      margin-bottom: 36px;
+    }
+    .tier { margin-bottom: 28px; }
+    .tier-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      padding-left: 2px;
+      font-weight: 700;
+    }
+    .tier-label.beginner { color: var(--green); }
+    .tier-label.intermediate { color: var(--yellow); }
+    .tier-label.advanced { color: var(--red); }
+    .tier-items { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tier-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text-dim);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .tier-item:hover { border-color: var(--border-hover); color: var(--text); }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 40px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .footer a:hover { opacity: 0.8; }
+
+    /* ── Neural Net Animation (background decoration) ── */
+    .neural-net {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 300px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+    }
+    .hero > *:not(.neural-net) {
+      position: relative;
+      z-index: 1;
+    }
+    .neural-net .nn-node {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 4s ease-in-out infinite;
+    }
+    .neural-net .nn-line {
+      position: absolute;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      transform-origin: left center;
+      animation: linePulse 4s ease-in-out infinite;
+      opacity: 0.3;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.3); }
+    }
+    @keyframes linePulse {
+      0%, 100% { opacity: 0.05; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .features { grid-template-columns: 1fr; gap: 12px; }
+      .hero { min-height: auto; padding: 60px 16px 40px; }
+      .install-terminal { max-width: 100%; }
+      .install-body { padding: 14px; gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .install-body .copy-btn { width: 100%; text-align: center; padding: 8px; }
+      .demo { padding: 0 12px; }
+      .curriculum { padding: 0 16px; }
+      .features { padding: 0 16px; margin: 60px auto; }
+      .badge { font-size: 11px; padding: 5px 14px; }
+    }
+    @media (max-width: 380px) {
+      .install-body { font-size: 11px; padding: 10px 12px; gap: 8px; }
+      .install-tab { font-size: 12px; padding: 5px 12px; }
+      .tier-item { font-size: 12px; padding: 6px 10px; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand"><div class="brand-mark">✦</div><div><b>AI English Teacher</b><small>MR. TRAN · A1–C2</small></div></div>
-      <div class="section-label">FOUR SKILLS</div>
-      <nav class="modes" aria-label="English skills">
-        <button class="mode active" data-mode="listening"><span>◖</span> Listening</button>
-        <button class="mode" data-mode="speaking"><span>◉</span> Speaking</button>
-        <button class="mode" data-mode="reading"><span>▤</span> Reading</button>
-        <button class="mode" data-mode="writing"><span>✎</span> Writing</button>
-      </nav>
-      <div class="section-label secondary-label">LEARNING STUDIO</div>
-      <nav class="modes secondary-modes" aria-label="Other learning modes">
-        <button class="mode" data-mode="chat"><span>◎</span> Conversation</button>
-        <button class="mode" data-mode="roleplay"><span>◇</span> Role-play</button>
-        <button class="mode" data-mode="vocabulary"><span>▦</span> Vocabulary</button>
-        <button class="mode" data-mode="quiz"><span>✓</span> Quiz & Review</button>
-        <button class="mode" data-mode="placement"><span>⌁</span> Level check</button>
-      </nav>
-      <div class="sidebar-bottom"><div class="tip"><b>Small steps. Real progress.</b><p>Practise all four skills. Review your feedback and build confidence lesson by lesson.</p></div><div class="teacher-mini"><img src="./images/mr-tran.jpg" alt="Mr. Tran AI English teacher"><div><b>Mr. Tran</b><small>Your AI English teacher</small></div><span class="online-dot"></span></div></div>
-    </aside>
-    <main class="main">
-      <header class="topbar"><div><div class="eyebrow">YOUR PERSONAL LEARNING SPACE</div><h1 id="page-title">Listening practice</h1></div><div class="top-actions"><label class="level-label">CEFR LEVEL<select id="level"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select></label><label class="level-label goal-label">DAILY GOAL<select id="goal"><option value="10">10 min</option><option value="15" selected>15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label><div class="connection" id="connection"><i></i><span>Connecting</span></div></div></header>
-      <section class="progress-strip" aria-label="Learning progress"><div><b id="progress-sessions">0</b><span>practice turns</span></div><div><b id="progress-level">B2</b><span>selected level</span></div><div><b id="progress-skills">0 / 4</b><span>skills practised</span></div></section>
-      <section class="dashboard" aria-label="Personal learning dashboard">
-        <div class="dashboard-head"><div><h2>My learning dashboard</h2><p class="dashboard-sub">No account or sign-in of any kind. Your practice history stays in this browser.</p></div><div class="dashboard-actions"><button class="dashboard-btn" id="toggle-dashboard" type="button">Hide details</button><button class="dashboard-btn primary" id="make-plan" type="button">✦ Create my 4-week plan</button></div></div>
-        <div id="dashboard-details"><div class="skill-grid">
-          <div class="skill-card">🎧 Listening<b id="count-listening">0</b><span>practice turns</span><div class="skill-track"><i id="bar-listening" style="width:0%"></i></div></div>
-          <div class="skill-card">🎙 Speaking<b id="count-speaking">0</b><span>practice turns</span><div class="skill-track"><i id="bar-speaking" style="width:0%"></i></div></div>
-          <div class="skill-card">📖 Reading<b id="count-reading">0</b><span>practice turns</span><div class="skill-track"><i id="bar-reading" style="width:0%"></i></div></div>
-          <div class="skill-card">✍ Writing<b id="count-writing">0</b><span>practice turns</span><div class="skill-track"><i id="bar-writing" style="width:0%"></i></div></div>
-        </div><div class="plan-result" id="plan-result" aria-live="polite"></div>
-        <div class="notes-area"><textarea id="learning-note" placeholder="Save a useful correction, new phrase or personal learning note..."></textarea><button class="dashboard-btn" id="save-note" type="button">Save note</button></div><div class="saved-notes" id="saved-notes"></div></div>
-      </section>
-      <section class="assessment-lab" aria-label="Assessment and review tools">
-        <div class="dashboard-head"><div><h2>Assessment & mastery lab</h2><p class="dashboard-sub">Evidence-based feedback, a personal error book and scheduled review. Estimates are formative, never official certificates.</p></div><button class="dashboard-btn" id="toggle-lab" type="button">Open assessment lab</button></div>
-        <div id="lab-details" hidden>
-          <div class="lab-grid">
-            <div class="lab-card"><h3>CEFR diagnostic</h3><p>Submit genuine work samples. Leave a skill blank if you have no evidence yet.</p>
-              <label>Listening answers + task/audio context<textarea id="diag-listening" placeholder="Describe the listening task and write your answers. A script alone is not evidence of listening."></textarea></label>
-              <label>Speaking transcript<textarea id="diag-speaking" placeholder="Paste a transcript of what you said. Acoustic pronunciation is not scored."></textarea></label>
-              <label>Reading answers + passage/context<textarea id="diag-reading" placeholder="Paste the passage or a short context and your comprehension answers."></textarea></label>
-              <label>Writing sample<textarea id="diag-writing" placeholder="Paste an original paragraph, email or essay."></textarea></label>
-              <button class="dashboard-btn primary" id="run-diagnostic" type="button">Assess my evidence</button><div id="diagnostic-result" class="lab-result" aria-live="polite"></div>
-            </div>
-            <div class="lab-card"><h3>Assess one skill</h3><p>Get detailed formative feedback on a submitted task.</p>
-              <label>Skill<select id="assess-skill"><option value="writing">Writing</option><option value="reading">Reading</option><option value="listening">Listening</option><option value="speaking">Speaking (transcript)</option></select></label>
-              <label>Task / question<textarea id="assess-task" placeholder="Paste the exercise instructions or question."></textarea></label>
-              <label>Your response<textarea id="assess-response" placeholder="Paste your answer or writing sample."></textarea></label>
-              <button class="dashboard-btn primary" id="run-assessment" type="button">Evaluate my work</button><div id="assessment-result" class="lab-result" aria-live="polite"></div>
-            </div>
-          </div>
-          <div class="lab-grid lower-lab">
-            <div class="lab-card"><h3>My error book</h3><p>Your corrections are saved privately in this browser. No account or login is needed.</p><button class="dashboard-btn" id="load-errors" type="button">Refresh error book</button><div id="error-book-list" class="lab-list"></div></div>
-            <div class="lab-card"><h3>Spaced review</h3><p>Save useful sentence chunks and retrieve them later.</p><label>Prompt<textarea id="review-prompt" placeholder="Example: I have been interested in..."></textarea></label><label>Answer / meaning<textarea id="review-answer" placeholder="Complete the sentence or explain its meaning."></textarea></label><label>Explanation (optional)<textarea id="review-explanation" placeholder="Usage, grammar or example..."></textarea></label><button class="dashboard-btn primary" id="save-review" type="button">Save review card</button><button class="dashboard-btn" id="load-review" type="button">Show cards due now</button><div id="review-list" class="lab-list"></div></div>
-          </div>
-          <p class="lab-footnote" id="storage-status">No login, account, email or password. Learning notes and review cards are saved locally in this browser only.</p>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="neural-net" aria-hidden="true">
+      <!-- Input layer -->
+      <div class="nn-node" style="left:40px;top:40px;animation-delay:0s;"></div>
+      <div class="nn-node" style="left:40px;top:140px;animation-delay:0.3s;"></div>
+      <div class="nn-node" style="left:40px;top:240px;animation-delay:0.6s;"></div>
+      <!-- Hidden layer -->
+      <div class="nn-node" style="left:200px;top:15px;animation-delay:0.5s;background:var(--green);"></div>
+      <div class="nn-node" style="left:200px;top:95px;animation-delay:0.8s;background:var(--green);"></div>
+      <div class="nn-node" style="left:200px;top:175px;animation-delay:1.1s;background:var(--green);"></div>
+      <div class="nn-node" style="left:200px;top:255px;animation-delay:1.4s;background:var(--green);"></div>
+      <!-- Output layer -->
+      <div class="nn-node" style="left:380px;top:80px;animation-delay:1.2s;background:var(--purple);"></div>
+      <div class="nn-node" style="left:380px;top:200px;animation-delay:1.5s;background:var(--purple);"></div>
+      <!-- Connections - input to hidden -->
+      <div class="nn-line" style="left:50px;top:45px;width:150px;transform:rotate(-5deg);animation-delay:0.2s;"></div>
+      <div class="nn-line" style="left:50px;top:45px;width:155px;transform:rotate(10deg);animation-delay:0.3s;"></div>
+      <div class="nn-line" style="left:50px;top:145px;width:150px;transform:rotate(-12deg);animation-delay:0.5s;"></div>
+      <div class="nn-line" style="left:50px;top:145px;width:150px;transform:rotate(5deg);animation-delay:0.6s;"></div>
+      <div class="nn-line" style="left:50px;top:245px;width:155px;transform:rotate(-18deg);animation-delay:0.8s;"></div>
+      <div class="nn-line" style="left:50px;top:245px;width:150px;transform:rotate(-5deg);animation-delay:0.9s;"></div>
+      <!-- Connections - hidden to output -->
+      <div class="nn-line" style="left:210px;top:20px;width:170px;transform:rotate(12deg);animation-delay:1.0s;"></div>
+      <div class="nn-line" style="left:210px;top:100px;width:170px;transform:rotate(-3deg);animation-delay:1.1s;"></div>
+      <div class="nn-line" style="left:210px;top:180px;width:170px;transform:rotate(-20deg);animation-delay:1.3s;"></div>
+      <div class="nn-line" style="left:210px;top:260px;width:175px;transform:rotate(-15deg);animation-delay:1.5s;"></div>
+    </div>
+    <div class="badge">
+      <span style="color:var(--green)">●</span>
+      Open Source&ensp;·&ensp;Built with Go&ensp;·&ensp;17 Lessons
+    </div>
+    <h1><span class="accent">AI</span>Tutor</h1>
+    <p class="tagline sans">
+      Learn AI coding concepts interactively in your terminal — context windows, MCP, tools, subagents, and more. Like <span style="color:var(--text);font-family:'SF Mono','Fira Code','JetBrains Mono',monospace;background:rgba(122,162,247,0.1);padding:2px 7px;border-radius:4px;font-size:0.9em;">vimtutor</span>, but for AI&#8209;assisted development.
+    </p>
+    <div class="install-terminal">
+      <div class="install-titlebar">
+        <div class="dots">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
         </div>
-      </section>
-      <section class="welcome" id="welcome"><div class="portrait-wrap"><div class="portrait-glow"></div><img class="portrait" src="./images/mr-tran.jpg" alt="Mr. Tran, your AI English teacher"><span class="portrait-status"><i></i> YOUR AI TEACHER</span></div><div class="welcome-copy"><div class="eyebrow">NO SIGN-UP · NO LOGIN · START LEARNING INSTANTLY</div><h2>Learn with <em>Mr. Tran.</em></h2><p>No account, registration, email or password required. Start immediately with your AI English teacher, from A1 beginner to C2 proficiency. Build listening, speaking, reading and writing through guided lessons, practical tasks and supportive feedback.</p><div class="skill-summary"><span>🎧 Listening</span><span>🎙 Speaking</span><span>📖 Reading</span><span>✍ Writing</span></div><div class="chips"><button class="suggestion" data-mode="placement">Find my level</button><button class="suggestion" data-mode="listening">Start a listening lesson</button><button class="suggestion" data-mode="speaking">Practise speaking</button></div></div></section>
-      <section class="chat" id="chat" aria-live="polite"></section>
-      <div class="practice-tools" id="practice-tools" hidden><button id="listen-answer" class="tool-btn">🔊 Listen to teacher</button><button id="mic" class="tool-btn">🎙 Start speaking</button><span id="voice-status" class="voice-status">Voice tools use your browser speech features; microphone access is requested only when you press Start speaking.</span></div>
-      <footer class="composer-area"><div class="composer"><textarea id="message" rows="1" placeholder="Type your answer in English or Vietnamese..."></textarea><button id="send" class="send" aria-label="Send message">➤</button></div><div class="composer-note"><span id="mode-hint">Listening: listen to a short passage, then answer the questions.</span><span>ENTER to send · SHIFT + ENTER for a new line</span></div></footer>
-    </main>
-  </div>
-  <script src="./app.js" defer></script>
-</body></html>
+        <div class="install-tabs">
+          <button class="install-tab active" onclick="switchTab('npm')">npm</button>
+          <button class="install-tab" onclick="switchTab('brew')">Homebrew</button>
+          <button class="install-tab" onclick="switchTab('go')">Go</button>
+        </div>
+      </div>
+      <div class="install-body" onclick="copyInstall()" title="Click to copy">
+        <span class="prompt">$</span>
+        <code id="installCmd">npx @aitutor/cli@latest</code>
+        <button class="copy-btn" id="copyBtn">Copy</button>
+      </div>
+    </div>
+
+    <p id="installNote" style="margin-bottom: 10px; font-size: 13px; color: var(--text-dim);">
+      No install needed — runs directly.
+    </p>
+    <p class="install-sub">
+      <a href="https://github.com/naorpeled/aitutor" target="_blank" rel="noopener">View on GitHub →</a>
+    </p>
+  </section>
+
+  <!-- Demo -->
+  <section class="demo">
+    <div class="demo-window">
+      <div class="demo-titlebar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+      </div>
+      <img src="demo.gif" alt="AITutor demo — interactive terminal tutorial showing lessons, visualizations, and quizzes" loading="lazy">
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <div class="feature">
+      <div class="feature-icon theory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+      <h3>Theory</h3>
+      <p class="sans">Scrollable content explaining each concept clearly with real-world context.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon viz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <h3>Interactive Viz</h3>
+      <p class="sans">Manipulate ASCII visualizations that bring abstract concepts to life in your terminal.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <h3>Quizzes</h3>
+      <p class="sans">Test your understanding with multiple choice, fill-in-the-blank, and ordering questions.</p>
+    </div>
+  </section>
+
+  <!-- Curriculum -->
+  <section class="curriculum">
+    <h2>17 Lessons, 3 Tiers</h2>
+
+    <div class="tier">
+      <div class="tier-label beginner">Beginner</div>
+      <div class="tier-items">
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/beginner/01_what_is_ai.go" target="_blank" rel="noopener" title="Edit on GitHub">AI Coding Assistants <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/beginner/02_context_window.go" target="_blank" rel="noopener" title="Edit on GitHub">Context Window <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/beginner/03_tools.go" target="_blank" rel="noopener" title="Edit on GitHub">Tools <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/beginner/04_prompt_engineering.go" target="_blank" rel="noopener" title="Edit on GitHub">Prompt Engineering <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+      </div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-label intermediate">Intermediate</div>
+      <div class="tier-items">
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/05_agents_md.go" target="_blank" rel="noopener" title="Edit on GitHub">AGENTS.md / CLAUDE.md <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/06_execution_modes.go" target="_blank" rel="noopener" title="Edit on GitHub">Execution Modes <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/07_hooks.go" target="_blank" rel="noopener" title="Edit on GitHub">Hooks <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/08_memory.go" target="_blank" rel="noopener" title="Edit on GitHub">Memory <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/09_agentic_loop.go" target="_blank" rel="noopener" title="Edit on GitHub">Agentic Loop <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/10_codegen_prompts.go" target="_blank" rel="noopener" title="Edit on GitHub">Prompting Techniques <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/intermediate/11_code_review.go" target="_blank" rel="noopener" title="Edit on GitHub">AI Code Review <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+      </div>
+    </div>
+
+    <div class="tier">
+      <div class="tier-label advanced">Advanced</div>
+      <div class="tier-items">
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/advanced/12_mcp.go" target="_blank" rel="noopener" title="Edit on GitHub">MCP Protocol <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/advanced/13_skills.go" target="_blank" rel="noopener" title="Edit on GitHub">Skills <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/advanced/14_subagents.go" target="_blank" rel="noopener" title="Edit on GitHub">Subagents <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/advanced/15_git_worktrees.go" target="_blank" rel="noopener" title="Edit on GitHub">Git Worktrees <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/advanced/16_tool_search.go" target="_blank" rel="noopener" title="Edit on GitHub">Tool Search <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+        <a class="tier-item" href="https://github.com/naorpeled/aitutor/edit/main/internal/content/advanced/17_batch_tools.go" target="_blank" rel="noopener" title="Edit on GitHub">Batch Tool Calls <span style="font-size:10px;color:var(--text-muted);margin-left:4px;">&#9998;</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Disclaimer -->
+  <section class="disclaimer" style="max-width:720px;margin:0 auto;padding:0 20px 40px;text-align:center;">
+    <p class="sans" style="font-size:12px;color:var(--text-muted);line-height:1.8;">
+      Content is community-contributed and may be AI-assisted. While we strive for accuracy, it may contain errors.
+      This is not a substitute for professional training. Contributions and corrections are
+      <a href="https://github.com/naorpeled/aitutor" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">welcome</a>.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    MIT License&ensp;·&ensp;
+    <a href="https://github.com/naorpeled/aitutor" target="_blank" rel="noopener">GitHub</a>&ensp;·&ensp;
+    <a href="https://github.com/naorpeled/aitutor/issues" target="_blank" rel="noopener">Contribute</a>&ensp;·&ensp;
+    Built with the <a href="https://charm.sh" target="_blank" rel="noopener">Charm</a> ecosystem
+  </footer>
+
+  <script>
+    var tabs = {
+      npm:  { cmd: 'npx @aitutor/cli@latest', note: 'No install needed \u2014 runs directly.' },
+      brew: { cmd: 'brew install naorpeled/tap/aitutor', note: 'Then run <code style="color:var(--green);background:rgba(158,206,106,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(158,206,106,0.15);font-size:13px;">aitutor</code> to start.' },
+      go:   { cmd: 'go install github.com/naorpeled/aitutor@latest', note: 'Requires Go 1.23+. Then run <code style="color:var(--green);background:rgba(158,206,106,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(158,206,106,0.15);font-size:13px;">aitutor</code> to start.' }
+    };
+    var activeTab = 'npm';
+
+    function switchTab(name) {
+      activeTab = name;
+      document.querySelectorAll('.install-tab').forEach(function(el) { el.classList.remove('active'); });
+      document.querySelector('.install-tab[onclick="switchTab(\'' + name + '\')"]').classList.add('active');
+      document.getElementById('installCmd').textContent = tabs[name].cmd;
+      document.getElementById('installNote').innerHTML = tabs[name].note;
+      document.getElementById('copyBtn').textContent = 'Copy';
+    }
+
+    function copyInstall() {
+      navigator.clipboard.writeText(tabs[activeTab].cmd).then(function() {
+        var btn = document.getElementById('copyBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
